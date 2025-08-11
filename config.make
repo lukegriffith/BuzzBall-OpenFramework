@@ -10,6 +10,9 @@
 ################################################################################
 OF_ROOT = /Users/lukegriffith/Downloads/of_v0.12.1_osx_release
 
+# Enable FMOD for ofSoundGetSpectrum() support
+PROJECT_DEFINES += USE_FMOD=1
+
 ################################################################################
 # PROJECT ROOT
 #   The location of the project - a starting place for searching for files
@@ -89,7 +92,7 @@ OF_ROOT = /Users/lukegriffith/Downloads/of_v0.12.1_osx_release
 #   Note: Leave a leading space when adding list items with the += operator
 ################################################################################
 # PROJECT_DEFINES = 
-
+PROJECT_DEFINES += USE_FMOD=1
 ################################################################################
 # PROJECT CFLAGS
 #   This is a list of fully qualified CFLAGS required when compiling for this 
