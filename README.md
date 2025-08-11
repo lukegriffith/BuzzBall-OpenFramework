@@ -1,42 +1,58 @@
-# FrameworkCanvas
+# BuzzBall
 
-> A complete openFrameworks digital art template with dual-mode video recording
+> An audio-reactive digital art application with real-time FFT analysis and dynamic movement
 
 ![Demo Animation](small.gif)
 
-FrameworkCanvas combines the power of openFrameworks with a streamlined make-based workflow, perfect for digital artists who want both interactive creativity and high-quality video output.
+**Forked from [FrameworkCanvas](https://github.com/lukegriffith/FrameworkCanvas)** - adapted for audio-reactive visual art using openFrameworks and FFT-based sound analysis.
+
+BuzzBall creates a dynamic, lightning-charged sphere that reacts in real-time to audio input, featuring bass-driven teleportation, frequency-based size changes, and smooth adaptive movement with trailing effects.
 
 ## ✨ Features
 
-- **Dual-Mode Operation**: Switch between interactive app and video/GIF recording modes
-- **Zero-Config Media Generation**: Frame-by-frame PNG export with automatic MP4/GIF creation
-- **Multiple Output Formats**: Generate high-quality MP4 videos or web-friendly animated GIFs
-- **Artist-Friendly Workflow**: Simple `make art` commands with preset formats
-- **Neovim + Make Integration**: No Xcode required - pure terminal workflow
-- **Customizable Output**: Configure resolution, framerate, duration, and quality
-- **Self-Contained**: Everything managed through a single, powerful Makefile
+- **Real-Time FFT Analysis**: Uses ofxFft for precise frequency separation (bass/mid/high)
+- **Audio-Reactive Movement**: Ball responds dynamically to music with bass-driven jumps and smooth transitions
+- **Adaptive Smoothing**: Smart audio responsiveness (75% up, 30% down) for natural movement
+- **Lightning Trail Effects**: Audio-reactive trails with branching effects and intensity-based colors
+- **Full Canvas Utilization**: Movement spans entire canvas with intelligent margin handling
+- **Multiple Audio Sources**: Supports both microphone input and built-in audio file playback
+- **Dual-Mode Operation**: Interactive preview mode and automatic video/GIF recording
+- **Artist-Friendly Workflow**: Simple `make` commands with preset formats for social media
+
+## 🎵 Audio Technology
+
+### FFT-Based Analysis
+- **Real-time frequency analysis** using ofxFft library with Hamming windowing
+- **Frequency band separation**: Bass (0-2.75kHz), Mid (2.75-11kHz), High (11-22kHz)
+- **High sensitivity gain factors**: 10x amplification for responsive visual feedback
+- **Smoothed spectral data** with decay rates for natural movement transitions
+
+### Adaptive Responsiveness
+- **Dual-factor smoothing**: Gentle increases (75%), rapid decreases (30%)
+- **Fast audio stopping response**: 70% decay rate when audio input drops
+- **Per-channel adaptive smoothing**: Independent smoothing for each frequency band
+- **Audio input flexibility**: Works with microphone, line input, or built-in sample playback
 
 ## 🚀 Quick Start
 
 ```bash
-# Clone and setup
+# Clone the project
 git clone <your-repo>
-cd FrameworkCanvas
+cd BuzzBall
 
-# Interactive mode - opens a window for real-time creativity
+# Interactive mode - see BuzzBall react to your microphone or music
 make run
 
-# Create a video - generates MP4 automatically
+# Create a video recording of the audio-reactive animation
 make art
 
-# Create an animated GIF - perfect for web sharing
+# Create an animated GIF for sharing
 make gif
 
-# Quick presets
-make instagram # 1080x1080 Instagram feed post
+# Quick social media presets
+make instagram # 1080x1080 Instagram post
 make gif-web   # 800x600 optimized GIF  
-make 4k        # 3840x2160 for high quality
-make square    # 1080x1080 for general social media
+make 4k        # 3840x2160 high quality video
 ```
 
 ## 🎨 Usage
@@ -45,18 +61,34 @@ make square    # 1080x1080 for general social media
 
 ```bash
 make           # Build interactive .app
-make run       # Build and run interactive app  
-make video     # Create MP4 video (default settings)
-make gif       # Create animated GIF (smaller, web-friendly)
+make run       # Build and run interactive app with audio input
+make video     # Record MP4 video with audio-reactive animation
+make gif       # Create animated GIF of the audio performance
 make art       # Alias for 'make video'
-make help      # Show complete usage guide
 ```
+
+### Audio-Reactive Behavior
+
+**Bass Response:**
+- **Teleportation**: Strong bass hits cause dramatic position jumps across canvas
+- **Intensity scaling**: Bass level determines jump distance (250px to full canvas)
+- **Size expansion**: Bass frequencies drive dramatic size increases (25x multiplier)
+
+**Mid-Frequency Response:**
+- **Guided movement**: Synths and vocals create smooth directional movement
+- **Orbital effects**: Circular motion patterns with frequency-based radius
+- **Moderate pulses**: 12x size multiplier for mid-range content
+
+**High-Frequency Response:**
+- **Tremor effects**: Hi-hats and cymbals create rapid position oscillations
+- **Fine details**: 8x size multiplier for sparkle and shimmer effects
+- **Lightning branches**: High-energy content triggers aggressive trail branching
 
 ### Media Presets
 
 **Instagram Optimized:**
 ```bash
-make instagram         # 1080x1080 feed post (most common)
+make instagram         # 1080x1080 feed post
 make instagram-story   # 1080x1920 stories & reels
 make instagram-reel    # 1080x1920 reel format  
 make instagram-portrait # 1080x1350 portrait post
@@ -64,146 +96,145 @@ make instagram-portrait # 1080x1350 portrait post
 
 **Video (MP4):**
 ```bash
-make hd        # 1920x1080 @ 30fps
-make 4k        # 3840x2160 @ 30fps  
-make square    # 1080x1080 @ 30fps
-make portrait  # 1080x1920 @ 30fps
+make hd        # 1920x1080 @ 30fps - standard HD
+make 4k        # 3840x2160 @ 30fps - ultra HD
+make square    # 1080x1080 @ 30fps - social media
+make portrait  # 1080x1920 @ 30fps - mobile/stories
 ```
 
-**GIF (Optimized for Web):**
+**GIF (Web Optimized):**
 ```bash
-make gif-small           # 400x400 @ 15fps - tiny file size
-make gif-web             # 800x600 @ 20fps - balanced quality/size
-make gif-square          # 500x500 @ 24fps - social media ready
-make gif-instagram-feed  # 1080x1080 @ 24fps - Instagram ready
-make gif-instagram-story # 1080x1920 @ 24fps - Story format
-```
-
-### Custom Recording
-
-```bash
-# Override any video setting on the fly
-make video VIDEO_WIDTH=2560 VIDEO_HEIGHT=1440 VIDEO_FPS=60 VIDEO_DURATION=15
-
-# Custom GIF with specific settings
-make gif VIDEO_WIDTH=600 VIDEO_HEIGHT=400 VIDEO_FPS=12 GIF_FILENAME=my_art.gif
-
-# Custom filenames
-make video VIDEO_FILENAME=my_artwork.mp4
-make gif GIF_FILENAME=demo_animation.gif
-```
-
-## ⚙️ Configuration
-
-Edit `config.make` to set your preferred defaults:
-
-```make
-# Output mode: "app" for interactive, "video" for recording
-OUTPUT_TYPE = video
-
-# Video settings
-VIDEO_WIDTH = 1920
-VIDEO_HEIGHT = 1080  
-VIDEO_FPS = 30
-VIDEO_DURATION = 10
-VIDEO_FILENAME = output.mp4
-GIF_FILENAME = output.gif
-
-# FFmpeg path (if not in PATH)  
-FFMPEG = ffmpeg
+make gif-small           # 400x400 @ 15fps - minimal file size
+make gif-web             # 800x600 @ 20fps - web sharing
+make gif-square          # 500x500 @ 24fps - social ready
+make gif-instagram-feed  # 1080x1080 @ 24fps - Instagram optimized
 ```
 
 ## 🛠️ Requirements
 
 - **openFrameworks 0.12.1+** - [Download here](https://openframeworks.cc/download/)
+- **ofxFft addon** - FFT analysis library (included in addons.make)
 - **Xcode Command Line Tools** - `xcode-select --install`
 - **FFmpeg** - `brew install ffmpeg` (for video generation)
-- **C++17 compatible compiler**
+- **Audio input device** - Microphone or line input (optional - works with built-in sample)
 
 ## 📁 Project Structure
 
 ```
-FrameworkCanvas/
+BuzzBall/
 ├── src/
-│   ├── ofApp.h          # Main application header
-│   ├── ofApp.cpp        # Application logic with video recording
+│   ├── ofApp.h          # Audio-reactive application header with FFT integration
+│   ├── ofApp.cpp        # BuzzBall logic with frequency analysis and movement
 │   └── main.cpp         # Entry point
-├── config.make          # Project configuration
-├── Makefile            # Self-contained build system
-├── addons.make         # openFrameworks addons
+├── bin/data/
+│   └── edm-horn.mp3     # Built-in audio sample for testing
+├── config.make          # Project configuration with FMOD support
+├── addons.make          # ofxFft addon configuration
+├── Makefile            # Build system with media generation
 └── README.md           # This file
 ```
 
-## 🎥 How Media Generation Works
+## 🎵 Audio Implementation Details
 
-### Video (MP4)
-1. **Frame Generation**: App runs in headless mode, saving each frame as PNG
-2. **H.264 Encoding**: FFmpeg converts frames to high-quality MP4 with H.264 codec
-3. **Cleanup**: Temporary frames are automatically removed
-4. **Output**: Final video saved to project directory
+### FFT Configuration
+```cpp
+bufferSize = 512;          // Audio samples per FFT analysis
+sampleRate = 44100;        // Standard audio sample rate
+windowType = HAMMING;      // Windowing for frequency analysis
+```
 
-### GIF Animation  
-1. **Frame Generation**: Same PNG frame sequence as video
-2. **Palette Optimization**: FFmpeg generates optimal color palette for better quality
-3. **GIF Encoding**: Two-pass process creates smooth, web-optimized animated GIF
-4. **Cleanup**: Temporary frames and palette files removed automatically
+### Frequency Band Processing
+```cpp
+// Bass: 0-2.75kHz (kick drums, bass instruments)
+bassLevel = fftMagSmooth[0 to numBins/8] * 1500.0 gain
 
-The demo animation features rotating colorful circles - perfect for testing or as a starting point for your own creations.
+// Mid: 2.75-11kHz (vocals, synths, most musical content)  
+midLevel = fftMagSmooth[numBins/8 to numBins/2] * 1200.0 gain
 
-## 🎯 Interactive Mode Features
+// High: 11-22kHz (cymbals, hi-hats, harmonics)
+highLevel = fftMagSmooth[numBins/2 to numBins] * 1000.0 gain
+```
 
-- **Real-time Preview**: See your art as you create it
-- **Manual Recording**: Press 'r' to start recording anytime
-- **Live Stats**: FPS counter and frame information
-- **Responsive Controls**: Full mouse and keyboard support
+### Movement Algorithms
+- **Bass-driven teleportation** with intensity-based distance calculation
+- **Mid-frequency orbital movement** with dynamic radius scaling
+- **High-frequency tremor effects** with damped oscillation
+- **Smooth interpolation** using ofLerp with adaptive speed control
+- **Canvas boundary management** with intelligent margin handling
+
+## 🎯 Interactive Features
+
+- **Real-time audio visualization**: See frequency bands and audio levels in debug display
+- **Multiple input sources**: Microphone input and built-in sample playback
+- **Live performance recording**: Press 'r' to start recording during live performance
+- **Audio input monitoring**: Real-time display of input levels and FFT analysis
+- **Graceful audio handling**: Works without microphone, uses built-in sample
 
 ## 🧹 Cleanup Commands
 
 ```bash
 make clean-frames    # Remove temporary frame files
 make clean-video     # Remove generated MP4s
-make clean-gif       # Remove generated GIF files
+make clean-gif       # Remove generated GIF files  
 make clean-all       # Clean everything (build + frames + videos + gifs)
 ```
 
-## 🔧 Advanced Usage
+## 🔧 Advanced Configuration
 
-### Environment Variables
-
-The app reads these environment variables (set by Makefile):
-
-- `OUTPUT_TYPE` - "app" or "video"
-- `VIDEO_WIDTH` - Frame width in pixels
-- `VIDEO_HEIGHT` - Frame height in pixels  
-- `VIDEO_FPS` - Frames per second
-- `VIDEO_DURATION` - Recording duration in seconds
-
-### Custom Animation
-
-Replace the demo animation in `src/ofApp.cpp` `draw()` method:
+### Audio Settings
+Edit the audio parameters in `src/ofApp.cpp`:
 
 ```cpp
-void ofApp::draw(){
-    // Your creative code here
-    ofSetColor(255, 100, 200);
-    ofDrawCircle(mouseX, mouseY, 50);
+// Sensitivity adjustments
+bassLevel *= 1500.0;  // Bass gain factor
+midLevel *= 1200.0;   // Mid gain factor  
+highLevel *= 1000.0;  // High gain factor
+
+// Smoothing parameters
+upSmoothFactor = 0.75f;   // Response when audio increases
+downSmoothFactor = 0.3f;  // Response when audio decreases
+```
+
+### Movement Customization
+```cpp
+// Movement parameters
+float baseSpeed = 0.016;     // Base movement speed
+float maxJumpDistance = 400; // Maximum bass-driven jump distance
+float orbitRadius = 40;      // Mid-frequency orbital radius
+float tremor = highLevel * oscillationAmount * 2.0; // High-freq tremor
+```
+
+## 🎨 Customization
+
+Replace or extend the audio-reactive behavior in `src/ofApp.cpp`:
+
+```cpp
+void ofApp::update(){
+    // Your custom FFT analysis here
+    // Access frequency data: fftMagSmooth[i]
+    // Audio levels: bassLevel, midLevel, highLevel
     
-    // Video recording happens automatically
-    if (isRecording) {
-        saveFrame();
-        frameCount++;
-    }
+    // Your custom movement algorithms
+    // Current position: ballPos
+    // Target position: targetPos
+}
+
+void ofApp::draw(){
+    // Your custom visual effects
+    // Audio energy: audioEnergy
+    // Smoothed levels: bassLevelSmooth, etc.
 }
 ```
 
 ## 🤝 Contributing
 
-This is a template project designed to be forked and customized for your own digital art creations. Feel free to:
+This audio-reactive art project is designed for experimentation and extension. Feel free to:
 
-- Add new preset formats
-- Extend the animation system
-- Integrate additional openFrameworks addons
-- Improve the build system
+- Add new frequency analysis techniques
+- Implement different movement algorithms  
+- Create custom visual effects and trail systems
+- Integrate additional audio input sources
+- Extend the FFT analysis with spectral features
 
 ## 📄 License
 
@@ -211,6 +242,16 @@ This project is open source and available under the MIT License.
 
 ## 🙏 Credits
 
-Built with [openFrameworks](https://openframeworks.cc/) - A creative coding toolkit.
+**Forked from:** [FrameworkCanvas](https://github.com/lukegriffith/FrameworkCanvas) - openFrameworks digital art template
 
-Video encoding powered by [FFmpeg](https://ffmpeg.org/).
+**Built with:**
+- [openFrameworks](https://openframeworks.cc/) - Creative coding toolkit
+- [ofxFft](https://github.com/kylemcdonald/ofxFft) - FFT analysis addon by Kyle McDonald
+- [FFmpeg](https://ffmpeg.org/) - Video encoding
+- Built-in sample: "edm-horn.mp3" for testing and demonstration
+
+**Audio Technology:**
+- Real-time FFT analysis with Hamming windowing
+- Adaptive smoothing algorithms for natural audio response
+- Multi-band frequency separation and analysis
+- FMOD integration for enhanced audio device compatibility
