@@ -1,7 +1,8 @@
 #pragma once
 
 #include "ofMain.h"
-
+#include "ofxFft.h"
+#include <mutex>
 class ofApp : public ofBaseApp{
 	public:
 		void setup();
@@ -19,6 +20,8 @@ class ofApp : public ofBaseApp{
 		void windowResized(int w, int h);
 		void dragEvent(ofDragInfo dragInfo);
 		void gotMessage(ofMessage msg);
+		void audioIn(ofSoundBuffer &input) override;
+		
 		
 	private:
 		// Video recording variables
@@ -30,4 +33,41 @@ class ofApp : public ofBaseApp{
 		
 		void saveFrame();
 		void loadVideoSettings();
+		
+    // BuzzBall variables
+    ofSoundPlayer synth;
+
+    // Real audio analysis using ofxFft
+    ofSoundStream soundStream;
+    int bufferSize;           // Number of audio samples per FFT
+    vector<float> audioInput;  // Time-domain audio buffer
+    ofxFft* fft;               // FFT processor
+    vector<float> fftMag;      // Raw FFT magnitudes
+    vector<float> fftMagSmooth;// Smoothed FFT magnitudes
+    float fftDecayRate;        // Smoothing decay rate
+    float currentVolume;       // Overall audio volume
+		
+		// Ball properties
+		ofVec2f ballPos;
+		ofVec2f ballVel;
+		ofVec2f targetPos;
+		float ballRadius;
+		float oscillationAmount;
+		
+		// Trail system
+		vector<ofVec2f> trailPoints;
+		vector<float> trailIntensities;
+		int maxTrailLength;
+		
+		// Audio reactive properties
+		float audioEnergy;
+		float bassLevel;
+		float midLevel;
+		float highLevel;
+		
+		// Smoothed audio levels for less erratic movement
+		float bassLevelSmooth;
+		float midLevelSmooth;
+		float highLevelSmooth;
+		float audioEnergySmooth;
 };
