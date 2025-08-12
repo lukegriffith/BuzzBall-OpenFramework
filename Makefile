@@ -75,8 +75,8 @@ help:
 	@echo "Basic Usage:"
 	@echo "  make           - Build interactive .app"  
 	@echo "  make run       - Build and run interactive .app"
-	@echo "  make video     - Create MP4 video (uses settings below)"
-	@echo "  make gif       - Create animated GIF (smaller file, web-friendly)"
+	@echo "  make video     - Create MP4 video with audio (uses settings below)"
+	@echo "  make gif       - Create animated GIF (video only, audio.wav saved separately)"
 	@echo "  make art       - Alias for 'make video'"
 	@echo ""
 	@echo "Video Settings (override in config.make):"
@@ -99,9 +99,10 @@ help:
 	@echo ""
 	@echo "Cleanup:"
 	@echo "  make clean-frames    - Remove temporary frame files"
-	@echo "  make clean-video     - Remove generated MP4 files"
-	@echo "  make clean-gif       - Remove generated GIF files" 
-	@echo "  make clean-all       - Clean everything (build + frames + videos + gifs)"
+	@echo "  make clean-video     - Remove generated MP4 and audio files"
+	@echo "  make clean-gif       - Remove generated GIF files"
+	@echo "  make clean-audio     - Remove generated audio files"
+	@echo "  make clean-all       - Clean everything (build + frames + videos + gifs + audio)"
 
 # Build and run for video recording
 video: Release
@@ -115,9 +116,16 @@ video: Release
 	@export OUTPUT_TYPE=video VIDEO_WIDTH=$(VIDEO_WIDTH) VIDEO_HEIGHT=$(VIDEO_HEIGHT) VIDEO_FPS=$(VIDEO_FPS) VIDEO_DURATION=$(VIDEO_DURATION) && ./bin/$(APPNAME).app/Contents/MacOS/$(APPNAME)
 	@echo ""
 	@echo "🔧 Creating MP4 with ffmpeg..."
-	@$(FFMPEG) -y -framerate $(VIDEO_FPS) -i bin/data/frames/frame_%06d.png -c:v libx264 -pix_fmt yuv420p -crf 18 $(VIDEO_FILENAME)
+	@if [ -f audio.wav ]; then \
+		echo "Found audio.wav - creating video with audio..."; \
+		$(FFMPEG) -y -framerate $(VIDEO_FPS) -i bin/data/frames/frame_%06d.png -i audio.wav -c:v libx264 -c:a aac -pix_fmt yuv420p -crf 18 -shortest $(VIDEO_FILENAME); \
+	else \
+		echo "No audio found - creating video only..."; \
+		$(FFMPEG) -y -framerate $(VIDEO_FPS) -i bin/data/frames/frame_%06d.png -c:v libx264 -pix_fmt yuv420p -crf 18 $(VIDEO_FILENAME); \
+	fi
 	@echo "✅ Video saved as $(VIDEO_FILENAME)"
 	@$(MAKE) clean-frames
+	@if [ -f audio.wav ]; then echo "Audio file: audio.wav"; fi
 
 # Build and run for GIF recording
 gif: Release
@@ -133,9 +141,11 @@ gif: Release
 	@echo "🔧 Creating GIF with ffmpeg..."
 	@$(FFMPEG) -y -framerate $(VIDEO_FPS) -i bin/data/frames/frame_%06d.png -vf "fps=$(VIDEO_FPS),scale=$(VIDEO_WIDTH):$(VIDEO_HEIGHT):flags=lanczos,palettegen" -t $(VIDEO_DURATION) /tmp/palette.png
 	@$(FFMPEG) -y -framerate $(VIDEO_FPS) -i bin/data/frames/frame_%06d.png -i /tmp/palette.png -filter_complex "fps=$(VIDEO_FPS),scale=$(VIDEO_WIDTH):$(VIDEO_HEIGHT):flags=lanczos[x];[x][1:v]paletteuse" -t $(VIDEO_DURATION) $(GIF_FILENAME)
+	@echo "Note: GIF format doesn't support audio - audio.wav file available separately"
 	@rm -f /tmp/palette.png
 	@echo "✅ GIF saved as $(GIF_FILENAME)"
 	@$(MAKE) clean-frames
+	@if [ -f audio.wav ]; then echo "Audio file: audio.wav"; fi
 
 # Alias for artists who prefer 'make art'
 art: video
@@ -205,14 +215,20 @@ clean-frames:
 clean-video:
 	@echo "🧹 Cleaning video files..."
 	@rm -f *.mp4
+	@rm -f audio.wav
 
 # Clean GIF files
 clean-gif:
 	@echo "🧹 Cleaning GIF files..."
 	@rm -f *.gif
 
+# Clean audio files
+clean-audio:
+	@echo "🧹 Cleaning audio files..."
+	@rm -f audio.wav
+
 # Clean everything including frames, videos, and GIFs
-clean-all: clean clean-frames clean-video clean-gif
+clean-all: clean clean-frames clean-video clean-gif clean-audio
 	@echo "🧹 Everything cleaned!"
 
 ################################################################################

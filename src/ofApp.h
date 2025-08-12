@@ -3,6 +3,8 @@
 #include "ofMain.h"
 #include "ofxFft.h"
 #include <mutex>
+#include <fstream>
+#include <vector>
 class ofApp : public ofBaseApp{
 	public:
 		void setup();
@@ -21,6 +23,7 @@ class ofApp : public ofBaseApp{
 		void dragEvent(ofDragInfo dragInfo);
 		void gotMessage(ofMessage msg);
 		void audioIn(ofSoundBuffer &input) override;
+		void audioOut(ofSoundBuffer &output) override;
 		
 		
 	private:
@@ -30,9 +33,22 @@ class ofApp : public ofBaseApp{
 		int totalFrames;
 		string outputType;
 		int videoWidth, videoHeight, videoFPS, videoDuration;
+		int audioSampleRate;
+		string audioFilename;
 		
 		void saveFrame();
 		void loadVideoSettings();
+		
+		// Audio recording
+		bool isRecordingAudio;
+		std::vector<short> audioBuffer;
+		void startAudioRecording();
+		void stopAudioRecording();
+		void saveAudioFrame(ofSoundBuffer & buffer);
+		void writeWavFile(const std::string& filename, const std::vector<short>& audioData, int sampleRate);
+		
+		// Audio passthrough for recording
+		bool useAudioOut;
 		
     // BuzzBall variables
     ofSoundPlayer synth;
